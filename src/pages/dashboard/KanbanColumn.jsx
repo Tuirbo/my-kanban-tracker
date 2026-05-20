@@ -27,7 +27,7 @@ export const KanbanColumn = ({ title, tasks, onAddTask }) => {
             ) : (
               tasks.map((task, index) => (
                 // Важно: передаем index для Draggable
-                <TaskCard key={task.id} task={task} index={index} />
+                <TaskCard key={task.id || task._id || `task-${index}`} task={task} index={index} />
               ))
             )}
             {/* placeholder нужен, чтобы колонка не "схлопывалась" при вытаскивании карточки */}

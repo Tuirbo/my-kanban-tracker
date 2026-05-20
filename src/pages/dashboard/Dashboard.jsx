@@ -52,7 +52,7 @@ export const Dashboard = () => {
     const startColumnTasks = Array.from(columnsData[source.droppableId]);
     const finishColumnTasks = Array.from(columnsData[destination.droppableId]);
 
-    // Создаем копию состояния для изменений
+
     let updatedColumns = { ...columnsData };
 
     if (source.droppableId === destination.droppableId) {
@@ -205,7 +205,7 @@ export const Dashboard = () => {
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
               </button>
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-medium">
-                {user?.username?.substring(0, 2).toUpperCase() || 'U'}
+                {user?.name?.substring(0, 2).toUpperCase() || 'U'}
               </div>
             </div>
           </div>

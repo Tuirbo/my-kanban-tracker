@@ -8,8 +8,10 @@ const priorityColors = {
 
 export const TaskCard = ({ task, index }) => {
   const priorityKey = task.priority ? task.priority.toLowerCase() : 'medium';
+  const draggableId = (task.id || task._id || `task-${index}`).toString();
+
   return (
-    <Draggable draggableId={task.id} index={index}>
+    <Draggable draggableId={draggableId} index={index}>
       {(provided, snapshot) => (
         <div
           ref={provided.innerRef}
@@ -30,7 +32,7 @@ export const TaskCard = ({ task, index }) => {
           <p className="text-sm text-gray-600 mb-4">{task.description}</p>
           <div className="flex items-center justify-between">
             <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-sm font-medium">
-              {task.assignee}
+              {task.user?.name?.substring(0, 2).toUpperCase() || 'U'}
             </div>
             <span className="text-xs text-gray-500">{task.deadline}</span>
           </div>
