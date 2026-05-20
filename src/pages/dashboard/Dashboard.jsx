@@ -1,52 +1,142 @@
-import { useContext, useState } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '@/context/authContext.js';
-import { Bell, Search, LayoutDashboard, BarChart3, Settings, User } from 'lucide-react';
+import { Bell, Search, LayoutDashboard, BarChart3, Settings, User, LogOut } from 'lucide-react';
 import { KanbanColumn } from './KanbanColumn';
 import { DragDropContext } from '@hello-pangea/dnd';
-import { initialColumns } from '@/mock/tasksData';
+import toast from 'react-hot-toast';
 import { CreateTaskModal } from './CreateTaskModal';
+import api from '@/service/api.js';
 
 export const Dashboard = () => {
   const { user, logout } = useContext(AuthContext);
-  const columns = ['To Do', 'In Progress', 'Review', 'Done'];
-
-  const [columnData, setColumnData] = useState(initialColumns);
+  const [isLoading, setIsLoading] = useState(true);
+  const [columnsData, setColumnsData] = useState({
+    'To Do': [],
+    'In Progress': [],
+    Review: [],
+    Done: [],
+  });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const onDragEnd = (result) => {
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const response = await api.get('/tasks');
+
+        setColumnsData({
+          'To Do': response.data.todo || [],
+          'In Progress': response.data.in_progress || [],
+          Review: response.data.review || [],
+          Done: response.data.done || [],
+        });
+      } catch (error) {
+        console.error('Ошибка при загрузке задач:', error);
+        toast.error('Не удалось загрузить задачи с сервера');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, []);
+
+ const onDragEnd = async (result) => {
     const { source, destination } = result;
+
     if (!destination) return;
 
-    if (source.droppableId === destination.droppableId && source.index === destination.index)
-      return;
-
-    const startColumnTasks = Array.from(columnData[source.droppableId]);
-    const finishColumnTasks = Array.from(columnData[destination.droppableId]);
-
-    if (source.droppableId === destination.droppableId) {
-      const [movedTask] = startColumnTasks.splice(source.index, 1);
-      startColumnTasks.splice(destination.index, 0, movedTask);
-
-      setColumnData({
-        ...columnData,
-        [source.droppableId]: startColumnTasks,
-      });
+    if (source.droppableId === destination.droppableId && source.index === destination.index) {
       return;
     }
 
-    const [movedTask] = startColumnTasks.splice(source.index, 1);
-    finishColumnTasks.splice(destination.index, 0, movedTask);
+    const startColumnTasks = Array.from(columnsData[source.droppableId]);
+    const finishColumnTasks = Array.from(columnsData[destination.droppableId]);
 
-    setColumnData({
-      ...columnData,
-      [source.droppableId]: startColumnTasks,
-      [destination.droppableId]: finishColumnTasks,
+    // Создаем копию состояния для изменений
+    let updatedColumns = { ...columnsData };
+
+    if (source.droppableId === destination.droppableId) {
+
+      const [movedTask] = startColumnTasks.splice(source.index, 1);
+      startColumnTasks.splice(destination.index, 0, movedTask);
+      updatedColumns[source.droppableId] = startColumnTasks;
+    } else {
+      const [movedTask] = startColumnTasks.splice(source.index, 1);
+            movedTask.status = destination.droppableId;
+      
+      finishColumnTasks.splice(destination.index, 0, movedTask);
+      updatedColumns[source.droppableId] = startColumnTasks;
+      updatedColumns[destination.droppableId] = finishColumnTasks;
+    }
+
+    setColumnsData(updatedColumns);
+
+    const reorderPayload = [];
+
+    const columnToStatus = {
+      'To Do': 'todo',
+      'In Progress': 'in_progress',
+      Review: 'review',
+      Done: 'done'
+    };
+
+    updatedColumns[source.droppableId].forEach((task, index) => {
+      reorderPayload.push({
+        id: task._id || task.id, // Поддерживаем MongoDB _id
+        order: index,
+        status: columnToStatus[source.droppableId]
+      });
     });
+
+    if (source.droppableId !== destination.droppableId) {
+      updatedColumns[destination.droppableId].forEach((task, index) => {
+        reorderPayload.push({
+          id: task._id || task.id,
+          order: index,
+          status: columnToStatus[destination.droppableId]
+        });
+      });
+    }
+
+    try {
+      await api.put('/tasks/reorder', reorderPayload);
+    } catch (error) {
+      console.error('Ошибка сохранения порядка задач:', error);
+      toast.error('Сбой синхронизации с сервером. Перезагрузите страницу.');
+    }
+  }
+
+  const handleTaskSubmit = async (taskData) => {
+    try {
+      const payload = {
+        title: taskData.taskTitle,
+        description: taskData.description,
+        status: 'todo',
+        priority: taskData.priority || 'Medium',
+        deadline: taskData.dueDate ? new Date(taskData.dueDate).toISOString() : undefined
+      };
+
+      const response = await api.post('/tasks', payload);
+
+      setColumnsData(prev => ({
+        ...prev,
+        'To Do': [...prev['To Do'], response.data]
+      }));
+
+      toast.success('Задача успешно создана');
+    } catch (error) {
+      console.error('Ошибка при создании задачи:', error);
+      toast.error('Не удалось создать задачу');
+    }
   };
 
-  const handleTaskSubmit = (taskData) => {
-    console.log('Новая задача сохранена на Dashboard:', taskData);
-  };
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="size-full flex bg-gray-100 min-h-screen">
@@ -76,6 +166,13 @@ export const Dashboard = () => {
             <Settings size={20} />
             <span className="font-medium">Settings</span>
           </a>
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg mb-1 cursor-pointer text-left"
+          >
+            <LogOut size={20} />
+            <span className="font-medium">Logout</span>
+          </button>
           <a
             href="#"
             className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg mb-1"
@@ -103,13 +200,12 @@ export const Dashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-4 ml-6">
-              <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-              >
+              <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
                 <Bell size={20} />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
               </button>
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-medium">
-                AM
+                {user?.username?.substring(0, 2).toUpperCase() || 'U'}
               </div>
             </div>
           </div>
@@ -123,7 +219,7 @@ export const Dashboard = () => {
 
           <DragDropContext onDragEnd={onDragEnd}>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              {Object.entries(columnData).map(([columnTitle, tasks]) => (
+              {Object.entries(columnsData).map(([columnTitle, tasks]) => (
                 <KanbanColumn
                   key={columnTitle}
                   title={columnTitle}

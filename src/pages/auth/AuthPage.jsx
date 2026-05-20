@@ -5,7 +5,7 @@ import { useForm } from '@/hooks/useForm';
 import toast from 'react-hot-toast';
 
 export const AuthPage = () => {
-  const { login } = useContext(AuthContext);
+  const { login, register } = useContext(AuthContext);
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [isSignUp, setIsSignUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,19 +50,34 @@ export const AuthPage = () => {
 
     if (isLoginMode ? !isLoginFormValid() : !isFormValid()) return;
 
+    if (isSignUp) {
+      if (values.password !== values.confirmPassword) {
+        toast.error('Пароли не совпадают');
+        return;
+      }
+      if (!passwordRequirements.minLength || !passwordRequirements.hasNumber || !passwordRequirements.hasSpecial) {
+        toast.error('Пароль не соответствует требованиям');
+        return;
+      }
+      if (!values.name.trim()) {
+        toast.error('Пожалуйста, введите ваше имя');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       if (isLoginMode) {
         await login(values.email, values.password);
         toast.success('Успешный вход!');
       } else {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        toast.success('Регистрация прошла успешно! Теперь вы можете войти.');
-        toggleMode();
+        await register(values.name, values.email, values.password);
+        toast.success('Регистрация прошла успешно!');
       }
     } catch (error) {
-      console.error(error);
-      toast.error('Ошибка при аутентификации. Пожалуйста, попробуйте снова.');
+      console.error('Ошибка аутентификации:', error);
+      const errorMessage = error.response?.data?.message || 'Ошибка при аутентификации. Пожалуйста, попробуйте снова.';
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

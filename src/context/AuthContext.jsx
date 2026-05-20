@@ -1,37 +1,85 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthContext } from './authContext';
+import api from '../service/api';
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user_data');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // const [user, setUser] = useState(() => {
+  //   const savedUser = localStorage.getItem('user_data');
+  //   return savedUser ? JSON.parse(savedUser) : null;
+  // });
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem('user');
+    const savedToken = localStorage.getItem('token');
+
+    if (savedUser && savedToken) {
+      setUser(JSON.parse(savedUser));
+    }
+    setLoading(false);
+  }, []);
+
   const login = async (email, _password) => {
-    setLoading(true);
-    void _password;
+    try {
+      const loginData = { email, password: _password };
+      console.log('Отправка данных входа:', loginData);
+      const response = await api.post('auth/login', loginData);
 
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const mockUser = { id: '1', email, name: email.split('@')[0] };
-        localStorage.setItem('user_data', JSON.stringify(mockUser));
-        localStorage.setItem('user_token', 'fake-jwt-token');
+      const userData = response.data.user;
+      const token = userData.accessToken;
+      
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
 
-        setUser(mockUser);
-        setLoading(false);
-        resolve(mockUser);
-      }, 1000);
-    });
+      setUser(userData);
+    } catch (error) {
+      console.error('Ошибка при входе в систему:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      throw error;
+    }
+  };
+
+  const register = async (username, email, _password) => {
+    try {
+      const registerData = { username, email, password: _password };
+      console.log('Отправка данных регистрации:', registerData);
+      const response = await api.post('auth/register', registerData);
+
+      if (response.data.user && response.data.user.accessToken) {
+        const userData = response.data.user;
+        const token = userData.accessToken;
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(userData));
+
+        setUser(userData);
+      }
+    } catch (error) {
+      console.error('Ошибка при регистрации:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+      throw error;
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('user_data');
-    localStorage.removeItem('user_token');
-    setUser(null);
+    try {
+      const response = api.post('auth/logout', { refreshToken: localStorage.getItem('token') });
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      setUser(null);
+    } catch (error) {
+      console.error('Ошибка при выходе из системы', error);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>
   );
 };

@@ -7,6 +7,7 @@ const priorityColors = {
 };
 
 export const TaskCard = ({ task, index }) => {
+  const priorityKey = task.priority ? task.priority.toLowerCase() : 'medium';
   return (
     <Draggable draggableId={task.id} index={index}>
       {(provided, snapshot) => (
@@ -14,7 +15,6 @@ export const TaskCard = ({ task, index }) => {
           ref={provided.innerRef}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
-          // Добавляем стили тени при захвате карточки
           className={`bg-white rounded-lg border p-4 transition-all ${
             snapshot.isDragging
               ? 'border-indigo-500 shadow-xl shadow-indigo-100 rotate-2'
@@ -23,7 +23,7 @@ export const TaskCard = ({ task, index }) => {
         >
           <h3 className="font-medium text-gray-900 mb-2">{task.title}</h3>
           <span
-            className={`inline-block px-2 py-0.5 rounded text-xs font-medium border mb-3 ${priorityColors[task.priority]}`}
+            className={`inline-block px-2 py-0.5 rounded text-xs font-medium border mb-3 ${priorityColors[priorityKey]}`}
           >
             {task.priority}
           </span>
