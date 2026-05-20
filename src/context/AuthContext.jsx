@@ -1,24 +1,18 @@
-import { createContext, useState, useEffect } from 'react';
-
-export const AuthContext = createContext(null);
+import { useState } from 'react';
+import { AuthContext } from './authContext';
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user_data');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+  const [loading, setLoading] = useState(false);
 
-    setLoading(false);
-  }, []);
-
-  const login = async (email, password) => {
+  const login = async (email, _password) => {
     setLoading(true);
+    void _password;
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       setTimeout(() => {
         const mockUser = { id: '1', email, name: email.split('@')[0] };
         localStorage.setItem('user_data', JSON.stringify(mockUser));

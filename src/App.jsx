@@ -1,11 +1,32 @@
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
+import { AuthPage } from '@/pages/auth/AuthPage';
+import { Dashboard } from '@/pages/dashboard/Dashboard';
+import { NotFound } from '@/pages/NotFound';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { useContext } from 'react';
+import { AuthContext } from '@/context/authContext.js';
 function App() {
-  return (
-    <div className="flex justify-center items-center h-screen bg-slate-100">
-      <h1 className="text-4xl font-bold text-dark-600 underline underline-offset-8">
-        Tailwind v4 работает!
-      </h1>
-    </div>
-  );
-}
+  const { user } = useContext(AuthContext);
 
+  const router = createBrowserRouter([
+    {
+      path: '/auth',
+      element: user ? <Navigate to="/" replace /> : <AuthPage />,
+    },
+    {
+      path: '/',
+      element: (
+        <ProtectedRoute>
+          <Dashboard />
+        </ProtectedRoute>
+      ),
+    },
+    {
+      path: '*',
+      element: <NotFound />,
+    },
+  ]);
+
+  return <RouterProvider router={router} />;
+}
 export default App;

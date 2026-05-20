@@ -1,11 +1,11 @@
 import { useContext, useState } from 'react';
 import { FiLock, FiMail } from 'react-icons/fi';
-import { authContext } from '@/context/AuthContext';
+import { AuthContext } from '@/context/authContext.js';
 import { useForm } from '@/hooks/useForm';
 import toast from 'react-hot-toast';
 
 export const AuthPage = () => {
-  const { login } = useContext(authContext);
+  const { login } = useContext(AuthContext);
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -14,6 +14,12 @@ export const AuthPage = () => {
     password: '',
     confirmPassword: '',
   });
+
+  const isLoginFormValid = () => {
+    const hasEmptyRequiredFields = !values.email || !values.password;
+    const hasLoginErrors = Boolean(errors.email) || Boolean(errors.password);
+    return !hasEmptyRequiredFields && !hasLoginErrors;
+  };
 
   const toggleMode = () => {
     setIsLoginMode(!isLoginMode);
@@ -28,7 +34,7 @@ export const AuthPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isFormValid()) return;
+    if (isLoginMode ? !isLoginFormValid() : !isFormValid()) return;
 
     setIsSubmitting(true);
     try {
@@ -42,6 +48,7 @@ export const AuthPage = () => {
         setIsLoginMode(true);
       }
     } catch (error) {
+      console.error(error);
       toast.error('Ошибка при аутентификации. Пожалуйста, попробуйте снова.');
     } finally {
       setIsSubmitting(false);
@@ -63,7 +70,6 @@ export const AuthPage = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Поле Email */}
           <div>
             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
               Email
@@ -88,7 +94,6 @@ export const AuthPage = () => {
             {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
           </div>
 
-          {/* Поле Пароль */}
           <div>
             <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
               Пароль
@@ -113,7 +118,6 @@ export const AuthPage = () => {
             {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
           </div>
 
-          {/* Поле Повтора Пароля (только для Регистрации) */}
           {!isLoginMode && (
             <div>
               <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
@@ -142,10 +146,9 @@ export const AuthPage = () => {
             </div>
           )}
 
-
           <button
             type="submit"
-            disabled={!isFormValid() || isSubmitting}
+            disabled={(isLoginMode ? !isLoginFormValid() : !isFormValid()) || isSubmitting}
             className="w-full py-3 px-4 bg-brand-primary text-white font-medium rounded-xl text-sm shadow-lg shadow-indigo-100 hover:bg-indigo-700 active:scale-[0.98] focus:outline-none transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer flex items-center justify-center"
           >
             {isSubmitting ? (
@@ -158,7 +161,6 @@ export const AuthPage = () => {
           </button>
         </form>
 
-        {/* Переключатель режима внизу */}
         <div className="text-center mt-6">
           <button
             onClick={toggleMode}
