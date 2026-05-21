@@ -1,5 +1,5 @@
 import { Droppable } from '@hello-pangea/dnd';
-import { TaskCard } from './TaskCard';
+import { TaskCard } from '@/entities/task'; // Импортируем из слоя сущностей
 
 export const KanbanColumn = ({ title, tasks, onAddTask }) => {
   return (
@@ -26,11 +26,9 @@ export const KanbanColumn = ({ title, tasks, onAddTask }) => {
               </div>
             ) : (
               tasks.map((task, index) => (
-                // Важно: передаем index для Draggable
                 <TaskCard key={task.id || task._id || `task-${index}`} task={task} index={index} />
               ))
             )}
-            {/* placeholder нужен, чтобы колонка не "схлопывалась" при вытаскивании карточки */}
             {provided.placeholder}
           </div>
         )}

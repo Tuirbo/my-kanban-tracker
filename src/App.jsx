@@ -1,10 +1,10 @@
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import { AuthPage } from '@/pages/auth/AuthPage';
+import { AuthPage } from '@/pages/auth/ui/AuthPage';
 import { Dashboard } from '@/pages/dashboard/Dashboard';
-import { NotFound } from '@/pages/NotFound';
-import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { NotFound } from '@/pages/not-found/ui/NotFound';
+import { ProtectedRoute } from '@/app/providers/ProtectedRoute';
 import { useContext } from 'react';
-import { AuthContext } from '@/context/authContext.js';
+import { AuthContext } from '@/entities/user/model/authContext.jsx';
 function App() {
   const { user } = useContext(AuthContext);
 

@@ -1,7 +1,7 @@
 import { useContext, useState, useMemo } from 'react';
 import { Lock, User, Mail, Eye, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
-import { AuthContext } from '@/context/authContext.js';
-import { useForm } from '@/hooks/useForm';
+import { AuthContext } from '@/entities/user';
+import { useForm } from '@/shared/hooks';
 import toast from 'react-hot-toast';
 
 export const AuthPage = () => {
@@ -82,19 +82,18 @@ export const AuthPage = () => {
       setIsSubmitting(false);
     }
   };
+
   return (
-   <div className="w-screen h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+    <div className="w-screen h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
       
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl"></div>
       </div>
 
-
       <div className="relative w-full max-w-md mx-4 z-10">
         <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-8">
           
-
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full mb-4 shadow-lg shadow-indigo-500/20">
               <Lock className="text-white" size={24} />
@@ -130,7 +129,6 @@ export const AuthPage = () => {
               </div>
             )}
 
-
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">
                 Email Address
@@ -150,7 +148,6 @@ export const AuthPage = () => {
               </div>
               {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
             </div>
-
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-2">
@@ -279,7 +276,6 @@ export const AuthPage = () => {
      
         </div>
 
-        {/* Подпись снизу карточки */}
         <p className="text-center mt-6 text-sm text-slate-400">
           Protected by industry-standard encryption
         </p>

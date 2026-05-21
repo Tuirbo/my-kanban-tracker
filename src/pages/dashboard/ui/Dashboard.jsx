@@ -1,11 +1,13 @@
 import { useContext, useState, useEffect } from 'react';
-import { AuthContext } from '@/context/authContext.js';
+import { AuthContext } from '@/entities/user';
 import { Bell, Search, LayoutDashboard, BarChart3, Settings, User, LogOut } from 'lucide-react';
-import { KanbanColumn } from './KanbanColumn';
 import { DragDropContext } from '@hello-pangea/dnd';
 import toast from 'react-hot-toast';
-import { CreateTaskModal } from './CreateTaskModal';
-import api from '@/service/api.js';
+
+
+import { KanbanColumn } from '@/widgets/kanban-board';
+import { CreateTaskModal } from '@/features/create-task';
+import api from '@/shared/api/api.js';
 
 export const Dashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -40,7 +42,7 @@ export const Dashboard = () => {
     fetchTasks();
   }, []);
 
- const onDragEnd = async (result) => {
+  const onDragEnd = async (result) => {
     const { source, destination } = result;
 
     if (!destination) return;
@@ -52,17 +54,15 @@ export const Dashboard = () => {
     const startColumnTasks = Array.from(columnsData[source.droppableId]);
     const finishColumnTasks = Array.from(columnsData[destination.droppableId]);
 
-
     let updatedColumns = { ...columnsData };
 
     if (source.droppableId === destination.droppableId) {
-
       const [movedTask] = startColumnTasks.splice(source.index, 1);
       startColumnTasks.splice(destination.index, 0, movedTask);
       updatedColumns[source.droppableId] = startColumnTasks;
     } else {
       const [movedTask] = startColumnTasks.splice(source.index, 1);
-            movedTask.status = destination.droppableId;
+      movedTask.status = destination.droppableId;
       
       finishColumnTasks.splice(destination.index, 0, movedTask);
       updatedColumns[source.droppableId] = startColumnTasks;
@@ -101,10 +101,10 @@ export const Dashboard = () => {
     try {
       await api.put('/tasks/reorder', reorderPayload);
     } catch (error) {
-      console.error('Ошибка сохранения порядка задач:', error);
+      console.error('Ошибка保存порядка задач:', error);
       toast.error('Сбой синхронизации с сервером. Перезагрузите страницу.');
     }
-  }
+  };
 
   const handleTaskSubmit = async (taskData) => {
     try {

@@ -1,12 +1,11 @@
 import axios from 'axios';
 
-const api = axios.create({
+export const api = axios.create({
     baseURL: 'http://localhost:5001/api',
     headers: {
         'Content-Type': 'application/json',
     }
 })
-
 
 api.interceptors.request.use(config => {
     const token = localStorage.getItem('token');
@@ -18,19 +17,13 @@ api.interceptors.request.use(config => {
     return Promise.reject(error);
 });
 
-
-
-
-
 api.interceptors.response.use((response) => response, (error) => {
-
     if(error.response && error.response.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/auth';
     }
     
-
     if (error.response?.status >= 400) {
         console.error('API Error:', {
             status: error.response.status,
@@ -44,6 +37,3 @@ api.interceptors.response.use((response) => response, (error) => {
     
     return Promise.reject(error);
 })
-
-
-export default api;

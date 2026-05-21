@@ -31,6 +31,7 @@ export const useForm = (initialValue) => {
     setValues((prev) => ({ ...prev, [name]: value }));
     validateField(name, value);
   };
+  
   const isFormValid = () => {
     const hasErrors = Object.values(errors).some((error) => error !== '');
     const hasEmptyFields = Object.values(values).some((field) => field === '');
